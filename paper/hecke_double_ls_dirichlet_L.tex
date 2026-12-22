@@ -1,0 +1,629 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=green!50!black,urlcolor=blue!70!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\mL}{\mathcal{L}}
+\newcommand{\mE}{\mathcal{E}}
+\newcommand{\msS}{\mathscr{S}}
+\newcommand{\msD}{\mathscr{D}}
+\newcommand{\msE}{\mathscr{E}}
+\newcommand{\msF}{\mathscr{F}}
+
+\title[Hecke-Separated Double Large Sieve and Dirichlet $L$-Functions up to $q^{1081/2112}$]{Hecke-Separated Double Spectral Large Sieve for Prime-Twisted Kloosterman Fractions and the Twisted Second Moment of Dirichlet $L$-Functions up to $q^{1081/2112}$}
+
+\author{Leonardo Arzeno}
+\thanks{ORCID: \texttt{0009-0006-0536-4673}. Independent Python verification (\texttt{scripts/verify\_hecke\_double\_ls.py}) and Lean~4 algebraic/linear-programming certification (\texttt{lean/HeckeDoubleLargeSieveDirichletL.lean}) accompany this manuscript.}
+\date{December 22, 2026}
+
+\subjclass[2020]{Primary 11M06, 11L05; Secondary 11F72, 11F25}
+\keywords{Dirichlet $L$-functions, twisted second moment, Kloosterman fractions, Kuznetsov trace formula, Hecke operators, spectral large sieve, Kim--Sarnak bound}
+
+\begin{document}
+
+\begin{abstract}
+We study the twisted second moment of primitive Dirichlet $L$-functions modulo a large prime $q$,
+\[
+  I_{\alpha,\beta}
+  \;:=\;
+  \frac{1}{\varphi^+(q)}
+  \sideset{}{^+}\sum_{\chi \bmod q}
+  L(\tfrac{1}{2}+\alpha, \chi)\,L(\tfrac{1}{2}+\beta, \overline{\chi})\,
+  \Bigl|\sum_{a \le q^\kappa} \frac{\alpha_a \chi(a)}{\sqrt{a}}\Bigr|^2,
+\]
+with arbitrary complex coefficients $\alpha_a \ll a^\eps$. Breaking the $1/2$-barrier, Bui, Pratt, Robles, and Zaharescu (\emph{Adv.\ Math.}~2020, \texttt{arXiv:1808.10803}) established an asymptotic formula with power saving for $\kappa < \frac{51}{101} = \frac{1}{2} + \frac{1}{202} \approx 0.504950$ using the trilinear Kloosterman-fraction estimate of Bettin and Chandee.
+
+Recent spectral improvements for trilinear Kloosterman fractions (\cite{Pas26,Arz26}) do not apply directly to $I_{\alpha,\beta}$ because the Kloosterman fraction $e(-q r g \overline{a}/b)$ carries a large prime multiplier $\vartheta = q \asymp A B$: keeping $q$ inside the Fourier coefficient $\rho_{f\infty}(q k)$ incurs a factor $q^{1/8}$ that cancels the spectral saving, while Taylor-approximating the archimedean phase requires $|\vartheta| A_{\mathrm{kl}} \ll A B$. We overcome both obstacles by combining three ingredients:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item \textbf{Exact Hecke separation at the prime $q$:} because every prime factor of the level $q_\omega$ in the double spectral large sieve of~\cite{Arz26} is $\le 30 (N/M) L \ll q^{0.10} < q$ and the inner argument satisfies $k < q$, diagonalizing the spectral basis of $\Gamma_0(q_\omega)$ under $T_q$ gives $\rho_{f\infty}(q k) = \lambda_f(q)\,\rho_{f\infty}(k)$ with $|\lambda_f(q)| \le 2 q^\theta$ ($\theta = 7/64$ by Kim--Sarnak), while the factor $1/q$ remaining in the Kuznetsov Bessel argument eliminates the exceptional-spectrum loss completely.
+\item \textbf{Stationary-phase Mellin separation of the archimedean phase:} separating $e\!\bigl(-q d a_1/(g g_2 u_1 u_2 \ell_2)\bigr)$ by one-variable Mellin inversion before the second Cauchy--Schwarz step removes the factor $g^{i\xi} g_2^{i\xi} u_1^{i\xi} u_2^{i\xi}$ outside the absolute value prior to Poisson summation in $u_1$, costing only $(1 + q A_{\mathrm{kl}}/(MN))^{1/4}$ without stretching the dual frequency cutoff $H$.
+\item \textbf{Direct unbalanced dispersion with bounded $\beta$:} working directly with general $(M, N)$ (without additive reciprocity) and exploiting the single constant amplifier length $L = q^{6\delta}$ across the entire four-dimensional BPRZ region $\mathcal{A}_3$.
+\end{enumerate}
+As a consequence (Theorem~\ref{thm:bprz-upgraded}), the asymptotic formula for $I_{\alpha,\beta}$ holds with a power-saving error term uniformly for arbitrary Dirichlet polynomials of length $q^\kappa$ with
+\[
+  \kappa \;<\; \frac{1081}{2112} \;=\; \frac{1}{2} + \frac{25}{2112} \;\approx\; 0.511837
+\]
+unconditionally (more than doubling the breach past $1/2$ from $1/202$ to $25/2112$), and for $\kappa < \frac{17}{33} = \frac{1}{2} + \frac{1}{66} \approx 0.515152$ under the Ramanujan--Petersson conjecture.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{Background: the $q$-aspect $1/2$-barrier and the large-$\vartheta$ obstruction}
+Let $q$ be a large prime, let $\varphi^+(q) = (q-3)/2$ be the number of even primitive Dirichlet characters modulo $q$, and let $\sideset{}{^+}\sum_{\chi \bmod q}$ denote summation over those characters. For shifts $\alpha, \beta \in \C$ satisfying $|\operatorname{Re}(\alpha)|, |\operatorname{Re}(\beta)| \ll (\log q)^{-1}$ and $|\operatorname{Im}(\alpha)|, |\operatorname{Im}(\beta)| \ll \log q$, and an arbitrary Dirichlet polynomial
+\[
+  A(\chi) \;:=\; \sum_{a \le q^\kappa} \frac{\alpha_a \chi(a)}{\sqrt{a}}, \qquad \alpha_a \ll_\eps a^\eps,
+\]
+consider the twisted second moment
+\begin{equation}\label{eq:def-Iab}
+  I_{\alpha,\beta}
+  \;:=\;
+  \frac{1}{\varphi^+(q)}
+  \sideset{}{^+}\sum_{\chi \bmod q}
+  L(\tfrac{1}{2}+\alpha, \chi)\,L(\tfrac{1}{2}+\beta, \overline{\chi})\,\bigl|A(\chi)\bigr|^2.
+\end{equation}
+Iwaniec and Sarnak~\cite{IS99} established the asymptotic formula for $I_{\alpha,\beta}$ whenever $\kappa < 1/2$, where the main term comes solely from the diagonal $a m = b n$. Breaking the $\kappa = 1/2$ barrier for an \emph{arbitrary} sequence $(\alpha_a)$ was achieved by Bui, Pratt, Robles, and Zaharescu~\cite{BPRZ20} (inspired by the $t$-aspect breakthrough of Bettin, Chandee, and Radziwi\l\l~\cite{BCR17}), who proved an asymptotic formula with a power-saving error term for
+\[
+  \kappa \;<\; \frac{51}{101} \;=\; \frac{1}{2} + \frac{1}{202} \;\approx\; 0.504950
+\]
+by combining an additive large-sieve analysis in the unbalanced regime (\cite[Proposition~3.2]{BPRZ20}) with the trilinear Kloosterman-fraction estimate of Bettin and Chandee~\cite{BC18} in the balanced regime (\cite[Proposition~3.1]{BPRZ20}). (When $\alpha_a$ has special multiplicative structure—such as a convolution $\eta \star \lambda$ or a single-piece smooth M\"obius mollifier—larger exponents are known~\cite[Theorems~1.2--1.3]{BPRZ20}, but for completely arbitrary $\alpha_a \ll a^\eps$ the threshold $51/101$ has remained the standing bound.)
+
+Recently, Pascadi~\cite{Pas26} introduced a level-averaged exceptional-spectrum large sieve (\cite[Theorem~4.1]{Pas26}) that dramatically sharpened bounds for trilinear Kloosterman fractions
+\[
+  \mathcal{K}(\alpha,\beta,\nu;\vartheta)
+  \;:=\;
+  \mathop{\sum_{m\sim M}\sum_{n\sim N}}_{(m,n)=1}
+  \sum_{a\sim A}
+  \alpha_m\,\beta_n\,\nu_a\,e\!\left(\vartheta a\frac{\overline{m}}{n}\right),
+\]
+and in our companion paper~\cite{Arz26} we executed Footnote~4 of~\cite{Pas26} via an unweighted double spectral large sieve, pushing the $t$-aspect twisted second moment of $\zeta(\tfrac{1}{2}+it)$ to $Y = T^\sigma$ for $\sigma < 164/303 \approx 0.541254$ unconditionally. Yet neither~\cite{Pas26} nor~\cite{DRZ26} nor~\cite{Arz26} yielded an improvement to~\cite{BPRZ20} for $I_{\alpha,\beta}$!
+
+The reason is structural and worth stating precisely. In~\cite[(3.9)]{BPRZ20}, the balanced off-diagonal sum reduces to a trilinear Kloosterman fraction $e(-q r g \overline{a}/b)$ with $a \sim A \le q^\kappa$, $b \sim B \le q^\kappa$, numerator $h = rg \sim A_{\mathrm{kl}} = R G \le q^{6\delta}$ ($\kappa = \tfrac{1}{2} + \delta$), and \emph{prime multiplier} $\vartheta = q \asymp A B$. Two distinct obstacles block a black-box application of~\cite{Pas26,Arz26}:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item \textbf{Fourier-coefficient inflation by $\vartheta = q$:} Keeping $\vartheta = q$ inside the Fourier coefficient $\rho_{f\infty}(d_0 q |\Delta|)$ inflates the first Kuznetsov parameter $M_1$ by $q$, contributing $(|\vartheta| A_{\mathrm{kl}}/L)^{1/8} = q^{1/8}$ in~\cite[Theorem~1.1]{Arz26}. At $A \asymp B \asymp q^{1/2}$ this cancels the entire $N_{\mathrm{kl}}^{-1/4} = q^{-1/8}$ saving (leaving a positive exponent $+7/256$ even at $\delta = 0$!).
+\item \textbf{Large archimedean phase $\phi = q A_{\mathrm{kl}}/(AB) > 1$:} In~\cite[Proposition~3.3]{Pas26}, the archimedean phase $e\bigl(-\vartheta d a_1/(g g_2 u_1 u_2 \ell_2)\bigr)$ is removed by Taylor approximation $e(x) = 1 + O(|x|)$, producing an additive error $|\vartheta| A_{\mathrm{kl}} / (MN)$ that exceeds $1$ whenever $q A_{\mathrm{kl}} > A B$ (which occurs throughout the critical BPRZ region $\mathcal{A}_3$ as soon as $\kappa > 1/2$).
+\end{enumerate}
+
+In this paper we resolve both obstacles simultaneously. First, following the remark in~\cite[Remark after Proposition~4.6]{Pas26} (cf.\ Assing--Blomer--Li~\cite{ABL21}), we observe that in our double spectral large sieve every prime factor of the level $q_\omega = P d_0|\delta\delta'|g g_0$ is $\le 30 (N/M) L \ll q^{0.10} < q$, and every inner index satisfies $k = d_0|\Delta_1| \ll q^{0.36} < q$. Hence the prime $q$ is \emph{automatically coprime to both $q_\omega$ and $k$}, so choosing a $T_q$-eigenbasis of $\Gamma_0(q_\omega)$ yields the exact Hecke factorization
+\[
+  \rho_{f\infty}(q k) \;=\; \lambda_f(q)\,\rho_{f\infty}(k),
+  \qquad |\lambda_f(q)| \;\le\; 2 q^\theta
+\]
+(with $\theta = 7/64$ unconditionally by Kim--Sarnak~\cite{KS03}, and $\theta = 0$ under Ramanujan--Petersson). Remarkably, pulling $q$ out of $M_1$ while keeping $q$ inside the Kuznetsov Bessel argument $u = 4\pi\sqrt{q k h}/\gamma$ leaves an extra factor $1/q$ in the denominator of the exceptional parameter $B_{\mathrm{exc}} = R S^2 C^2/(q M_1 H X_1 X_{2,0})$, which drives $B_{\mathrm{exc}} \ll q^{2\delta} L^{-8} \le 1$ and \emph{eliminates the exceptional-spectrum loss completely}.
+
+Second, we replace Taylor approximation in~\cite[Proposition~3.3]{Pas26} by one-variable Mellin inversion of $\Psi(u) e(-\phi_0 u)$ ($\phi_0 \ll q A_{\mathrm{kl}}/(MN)$). Because $\frac{|d| a_1}{g g_2 u_1 u_2 \ell_2}$ is a pure monomial, the factor $g^{i\xi} g_2^{i\xi} u_1^{i\xi} u_2^{i\xi}$ pulls \emph{outside the absolute value in $\msS_3'$ before the second Cauchy--Schwarz step and before Poisson summation in $u_1$}. Thus the dual frequency cutoff $H$ is completely unaffected, and van der Corput's second-derivative test bounds the $L^1$-norm of the Mellin transform by $O((1 + \phi_0)^{1/2})$ in $\msS_2$—costing only $(1 + q A_{\mathrm{kl}}/(MN))^{1/4}$ in $|\mathcal{K}|$. Finally, because $|\alpha_a|, |\beta_b| \ll q^{o(1)}$ are pointwise bounded, the bounded-$\beta$ dispersion (\cite[Lemma~3.1]{Arz26}) works directly for general $(M, N)$ (both $M \ge N$ and $M < N$) without any additive reciprocity swap.
+
+\subsection{Main results}
+Throughout, $\theta \in [0, 7/64]$ denotes any common admissible upper bound for both the archimedean exceptional parameter $\theta_f = \sqrt{\max(0, \tfrac{1}{4}-\lambda_f)}$ and the finite-place Ramanujan exponent ($|\lambda_f(p_0)| \le 2 p_0^\theta$ at primes $p_0$ not dividing the level) of Maass cusp forms on $\Gamma_0(r)\backslash\mathbb{H}$. By Kim and Sarnak~\cite[Appendix~2]{KS03}, $\theta = 7/64$ is unconditionally admissible; $\theta = 0$ corresponds to the Ramanujan--Petersson (and Selberg) conjecture.
+
+\begin{theorem}[Hecke-separated trilinear Kloosterman fractions with prime twist]\label{thm:hecke-trilinear}
+Let $p_0$ be a prime, let $M, N, A \ge 1$, and let $(\alpha_m)_{m\sim M}$, $(\beta_n)_{n\sim N}$, $(\nu_a)_{a\sim A}$ be complex sequences with $(\beta_n)$ supported on $(n, p_0) = 1$. Let $L \ge 2$ satisfy
+\begin{equation}\label{eq:thm1-conds}
+  A \;\le\; L \;\le\; \min(M, N),
+  \qquad
+  \max\!\left(2 L,\; 30\,\frac{N L}{M}\right) \;<\; p_0,
+  \qquad
+  60\,A\,\frac{N}{M}\,L^4 \;<\; p_0,
+  \qquad
+  \frac{N}{M} \;\le\; L^{1-2\theta}.
+\end{equation}
+Set $\phi := \frac{p_0 A}{M N}$. Then for every admissible $\theta \in [0, 7/64]$,
+\begin{equation}\label{eq:thm1-bound}
+\begin{split}
+  \bigl|\mathcal{K}(\alpha,\beta,\nu;\pm p_0)\bigr|
+  &\;\ll\;
+  (p_0 M N)^{o(1)}\,\sqrt{M}\,N\,\sqrt{A}\,\|\alpha\|_2\,\|\beta\|_\infty\,\|\nu\|_2 \\
+  &\quad\times
+  \Bigg[
+    \sqrt{\frac{M+N}{N A L}}
+    + \sqrt{\frac{(M+N)A}{N^2 L}}
+    + \frac{(M+N)^{1/2}}{M^{1/2} (N L)^{1/4}}
+    + (1+\phi)^{1/4}\!\left(\frac{1}{\sqrt{A L}} + \frac{1}{(N A L)^{1/4}} + \frac{1}{N^{1/4} L^{1/2}}\right) \\
+    &\qquad\qquad
+    + \frac{N^{1/4} L}{M^{1/2}\sqrt{A}}\,p_0^{\theta/4}\,(1+\phi)^{3/8}
+      \left(1 + \frac{M^4}{p_0 N^2 L^8}\right)^{\!\theta/4}
+  \Bigg].
+\end{split}
+\end{equation}
+In particular, in the balanced regime $M \asymp N \asymp p_0^{1/2}$ with $A = 1$, choosing $L = p_0^{\frac{1-2\theta}{12}}$ yields
+\[
+  \bigl|\mathcal{K}(\alpha,\beta,\nu;\pm p_0)\bigr|
+  \;\ll\;
+  p_0^{\frac{3}{4} - \frac{1-2\theta}{24} + o(1)}\,\|\alpha\|_2\,\|\beta\|_\infty\,\|\nu\|_2,
+\]
+saving $p_0^{25/768 - o(1)} \approx p_0^{0.03255}$ unconditionally ($\theta = 7/64$) and $p_0^{1/24 - o(1)} \approx p_0^{0.04167}$ under Ramanujan--Petersson ($\theta = 0$), compared with $p_0^{1/40 - o(1)} = p_0^{0.025}$ from~\cite{BC18}.
+\end{theorem}
+
+\begin{theorem}[Twisted second moment of Dirichlet $L$-functions modulo a prime]\label{thm:bprz-upgraded}
+Let $q$ be a large prime, let $\alpha, \beta \in \C$ satisfy $|\operatorname{Re}(\alpha)|, |\operatorname{Re}(\beta)| \ll (\log q)^{-1}$ and $|\operatorname{Im}(\alpha)|, |\operatorname{Im}(\beta)| \ll \log q$, and let $(\alpha_a)_{a \le q^\kappa}$ be an arbitrary complex sequence with $\alpha_a \ll_\eps a^\eps$. For every admissible $\theta \in [0, 7/64]$, if
+\begin{equation}\label{eq:kappa-thresh}
+  0 \;\le\; \kappa \;<\; \frac{1}{2} + \frac{1 - 2\theta}{66},
+\end{equation}
+then there exists $\delta_0 = \delta_0(\kappa, \theta) > 0$ such that
+\begin{equation}\label{eq:bprz-asymp}
+\begin{split}
+  I_{\alpha,\beta}
+  &\;=\;
+  \zeta(1+\alpha+\beta)\sum_{\substack{d a,\, d b \le q^\kappa \\ (a, b) = 1}}
+  \frac{\alpha_{da}\overline{\alpha_{db}}}{d\, a^{1+\beta} b^{1+\alpha}} \\
+  &\quad + \left(\frac{q}{\pi}\right)^{\!-(\alpha+\beta)}
+  \frac{\Gamma\!\bigl(\frac{1/2-\alpha}{2}\bigr)\Gamma\!\bigl(\frac{1/2-\beta}{2}\bigr)}
+       {\Gamma\!\bigl(\frac{1/2+\alpha}{2}\bigr)\Gamma\!\bigl(\frac{1/2+\beta}{2}\bigr)}\,
+  \zeta(1-\alpha-\beta)
+  \sum_{\substack{d a,\, d b \le q^\kappa \\ (a, b) = 1}}
+  \frac{\alpha_{da}\overline{\alpha_{db}}}{d\, a^{1-\alpha} b^{1-\beta}}
+  \;+\; O_{\kappa}\!\bigl(q^{-\delta_0}\bigr).
+\end{split}
+\end{equation}
+In particular, taking Kim--Sarnak's bound $\theta = 7/64$, \eqref{eq:bprz-asymp} holds unconditionally for every
+\[
+  \kappa \;<\; \frac{1081}{2112} \;=\; \frac{1}{2} + \frac{25}{2112} \;\approx\; 0.511837,
+\]
+and under the Ramanujan--Petersson conjecture ($\theta = 0$) for every $\kappa < \frac{17}{33} = \frac{1}{2} + \frac{1}{66} \approx 0.515152$.
+\end{theorem}
+
+\begin{corollary}\label{cor:central}
+For prime $q$, arbitrary $\alpha_a \ll_\eps a^\eps$, and any fixed $0 \le \kappa < \frac{1081}{2112}$ (or $\kappa < \frac{17}{33}$ under Ramanujan--Petersson),
+\[
+  \frac{1}{\varphi^+(q)}\sideset{}{^+}\sum_{\chi \bmod q}
+  \bigl|L(\tfrac{1}{2}, \chi)\,A(\chi)\bigr|^2
+  \;=\;
+  \sum_{\substack{d a,\, d b \le q^\kappa \\ (a, b) = 1}}
+  \frac{\alpha_{da}\overline{\alpha_{db}}}{d a b}
+  \left(\log\frac{q}{\pi a b} + 2\gamma + \frac{\Gamma'}{\Gamma}\!\left(\tfrac{1}{4}\right)\right)
+  \;+\; O_\kappa(q^{-\delta_0})
+\]
+for some $\delta_0 = \delta_0(\kappa) > 0$.
+\end{corollary}
+
+\begin{table}[ht]
+\centering
+\caption{Progress on the length $q^\kappa$ of an \emph{arbitrary} Dirichlet polynomial $A(\chi)$ in the asymptotic twisted second moment of $L(\tfrac{1}{2}, \chi)$ modulo a prime $q$.}\label{tab:bprz-comp}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Reference & Kloosterman input & Range of $\kappa$ & Breach $\kappa - \tfrac{1}{2}$ \\
+\midrule
+Iwaniec--Sarnak~\cite{IS99} & Diagonal only & $\kappa < 1/2 = 0.500000$ & $0$ \\
+BPRZ~\cite{BPRZ20} (via~\cite{DFI97}) & Bilinear Weil & $\kappa < 264/526 \approx 0.501901$ & $1/526 \approx 0.00190$ \\
+BPRZ~\cite[Thm.~1.1]{BPRZ20} (via~\cite{BC18}) & Trilinear Weil & $\kappa < 51/101 \approx 0.504950$ & $1/202 \approx 0.00495$ \\
+\midrule
+\textbf{Theorem~\ref{thm:bprz-upgraded} (unconditional)} & Hecke + $2\times$ spectral LS ($\theta = \tfrac{7}{64}$) & $\mathbf{\kappa < 1081/2112 \approx 0.511837}$ & $\mathbf{25/2112 \approx 0.01184}$ \\
+\textbf{Theorem~\ref{thm:bprz-upgraded} (Ramanujan)} & Hecke + $2\times$ spectral LS ($\theta = 0$) & $\mathbf{\kappa < 17/33 \approx 0.515152}$ & $\mathbf{1/66 \approx 0.01515}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==============================================================================
+\section{Hecke-Separated Bilinear Spectral Bound for Sums of Kloosterman Sums}\label{sec:spectral}
+
+We adopt the exact automorphic-forms normalization of~\cite[\S 2.2]{Pas26} and Deshouillers--Iwaniec~\cite[p.~264]{DI82}, where $\sigma_\infty = \bigl(\begin{smallmatrix}1&0\\0&1\end{smallmatrix}\bigr)$ and $\rho_{f\infty}(n)$ is normalized so that for any Hecke newform $g$ of level $q'$, the Fourier coefficients $\rho_{g\infty}(n)$ for $(n, q') = 1$ are directly proportional to the Hecke eigenvalues $\lambda_g(n)$ (with $\rho_{g\infty}(p_0 k) = \lambda_g(p_0)\,\rho_{g\infty}(k) - \rho_{g\infty}(k/p_0)$ for every prime $p_0 \nmid q'$, and $\rho_{g\infty}(k/p_0) = 0$ when $p_0 \nmid k$).
+
+\begin{lemma}[Hecke diagonalization on $\Gamma_0(q_\omega)$ at an unramified prime]\label{lem:hecke-diag}
+Let $q_\omega \in \Z_+$ and let $p_0$ be a prime with $p_0 \nmid q_\omega$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em]
+\item On every Laplace eigenspace of $\mathcal{L}^2_{\mathrm{cusp}}(\Gamma_0(q_\omega)\backslash\mathbb{H})$ (regular or exceptional), there exists an orthonormal basis $\{f\}$ of joint eigenfunctions of the Laplacian and the Hecke operator $T_{p_0}$ such that, for every $k \in \Z_+$ with $p_0 \nmid k$,
+\[
+  \rho_{f\infty}(p_0 k) \;=\; \lambda_f(p_0)\,\rho_{f\infty}(k),
+  \qquad |\lambda_f(p_0)| \;\le\; 2 p_0^{\theta}.
+\]
+\item On every holomorphic cusp-form space $S_{2m}(\Gamma_0(q_\omega))$ ($m \ge 1$), there exists an orthonormal basis $\{f\}$ of $T_{p_0}$-eigenforms satisfying $\psi_{f\infty}(p_0 k) = \lambda_f(p_0)\,\psi_{f\infty}(k)$ for $p_0 \nmid k$, with $|\lambda_f(p_0)| \le 2$.
+\item On the continuous spectrum at each $t \in \R$, the Eisenstein space at level $q_\omega$ admits a unitary change of basis from $\{E_{\mathfrak{a}}(\cdot, \tfrac{1}{2}+it)\}_{\mathfrak{a}}$ to a $T_{p_0}$-eigenbasis $\{E_j(\cdot, \tfrac{1}{2}+it)\}_j$ satisfying $\varphi_{E_j, \infty}(p_0 k, \tfrac{1}{2}+it) = \lambda_{E_j}(p_0)\,\varphi_{E_j, \infty}(k, \tfrac{1}{2}+it)$ for $p_0 \nmid k$, with $|\lambda_{E_j}(p_0)| \le 2$, and preserving $\sum_j |\varphi_{E_j, 1/s_\omega}(h, \tfrac{1}{2}+it)|^2 = \sum_{\mathfrak{a}} |\varphi_{\mathfrak{a}, 1/s_\omega}(h, \tfrac{1}{2}+it)|^2$ for every $h \in \Z_+$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $p_0$ is a prime not dividing $q_\omega$, the Hecke operator $T_{p_0}$ is self-adjoint on $\mathcal{L}^2(\Gamma_0(q_\omega)\backslash\mathbb{H})$ and commutes with both the hyperbolic Laplacian and every level-raising operator $B_d : g(z) \mapsto g(dz)$ for $d \mid q_\omega$ (as $(p_0, d) = 1$).
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item By Atkin--Lehner theory, each Laplace eigenspace decomposes orthogonally into oldclasses attached to newforms $g$ of levels $q' \mid q_\omega$. On each oldclass, every element $f(z) = \sum_{d \mid q_\omega/q'} c_d g(dz)$ is automatically a $T_{p_0}$-eigenfunction with eigenvalue $\lambda_f(p_0) = \lambda_g(p_0)$ (since $p_0 \nmid q_\omega$ implies $(p_0, d) = 1$ for every $d \mid q_\omega/q'$). Under the Deshouillers--Iwaniec normalization, the Fourier coefficients of $g(dz)$ satisfy $\rho_{g(dz),\infty}(n) = \mathbf{1}_{d \mid n}\,\kappa_d\,\rho_{g\infty}(n/d)$ for a nonzero scalar $\kappa_d$ depending only on $d$ (independent of $n$). For any $k \in \Z_+$ with $p_0 \nmid k$, since $(p_0, d) = 1$ we have $d \mid p_0 k \iff d \mid k$ and $(p_0 k)/d = p_0 (k/d)$ with $p_0 \nmid (k/d)$, whence
+\[
+  \rho_{g(dz),\infty}(p_0 k)
+  \;=\;
+  \mathbf{1}_{d \mid k}\,\kappa_d\,\rho_{g\infty}\!\left(p_0\frac{k}{d}\right)
+  \;=\;
+  \lambda_g(p_0)\,\mathbf{1}_{d \mid k}\,\kappa_d\,\rho_{g\infty}\!\left(\frac{k}{d}\right)
+  \;=\;
+  \lambda_g(p_0)\,\rho_{g(dz),\infty}(k).
+\]
+Summing linearly over $d$ gives $\rho_{f\infty}(p_0 k) = \lambda_g(p_0)\,\rho_{f\infty}(k)$, and $|\lambda_g(p_0)| \le 2 p_0^{\theta}$ holds for every cuspidal newform (regular or exceptional) by Kim--Sarnak~\cite[Appendix~2]{KS03}.
+\item The identical oldclass argument applies to $S_{2m}(\Gamma_0(q_\omega))$, with $|\lambda_g(p_0)| \le 2$ by Deligne's theorem.
+\item At each $t \in \R$ and for \emph{arbitrary} (not necessarily squarefree) level $q_\omega$, the finite-dimensional Eisenstein subspace $\mathcal{E}(q_\omega, t)$ spanned by $\{E_{\mathfrak{a}}(\cdot, \tfrac{1}{2}+it)\}_{\mathfrak{a}}$ admits an explicit unitary change of basis to the orthonormal newform/oldclass Hecke eigenbasis $\{E_{\chi_1, \chi_2, \ell}(\cdot, \tfrac{1}{2}+it)\}$ constructed by Young~\cite[\S 6, Theorem~6.1 and Proposition~4.1]{Young19}, indexed by pairs of primitive characters $\chi_1 \bmod q_1$, $\chi_2 \bmod q_2$ with $q_1 q_2 \mid q_\omega$ and divisors $\ell \mid q_\omega / (q_1 q_2)$. Since $p_0 \nmid q_\omega$ implies $(p_0, q_1 q_2 \ell) = 1$, each basis element is a $T_{p_0}$-eigenfunction with eigenvalue $\lambda_E(p_0) = \chi_1(p_0) p_0^{it} + \chi_2(p_0) p_0^{-it}$ of modulus $\le 2$, satisfying $\varphi_{E,\infty}(p_0 k, \tfrac{1}{2}+it) = \lambda_E(p_0)\,\varphi_{E,\infty}(k, \tfrac{1}{2}+it)$ for $p_0 \nmid k$ by the same scaling argument as in~(i). Because the transition matrix from $\{E_{\mathfrak{a}}\}$ to $\{E_{\chi_1, \chi_2, \ell}\}$ is unitary, $\sum_j |\varphi_{E_j, 1/s_\omega}(h, \tfrac{1}{2}+it)|^2 = \sum_{\mathfrak{a}} |\varphi_{\mathfrak{a}, 1/s_\omega}(h, \tfrac{1}{2}+it)|^2$ holds identically for every $h \in \Z_+$. \qedhere
+\end{enumerate}
+\end{proof}
+
+We now prove the prime-twisted counterpart of~\cite[Proposition~2.1]{Arz26}.
+
+\begin{proposition}[Hecke-separated bilinear Kloosterman sums averaged over levels]\label{prop:hecke-bilinear-kl}
+Let $p_0$ be a prime, $R, S, M_1 \ge \tfrac{1}{2}$, $H, C \gg 1$, $X_{2,0} \ge 1$, and $0 < \eps < 1$. Let $\Omega$ be a finite index set; to each $\omega \in \Omega$ associate coprime integers $r_\omega \sim R$, $s_\omega \sim S$ (write $q_\omega := r_\omega s_\omega \asymp RS$), a residue $t_\omega \in \Z/q_\omega\Z$, a complex sequence $(\mathcal{A}_\omega(k))_{k \sim M_1}$, and a smooth function $F_\omega(x, y)$ supported in a fixed compact box in $(0, \infty)^2$ with $\partial_x^i\partial_y^j F_\omega \ll_{i,j} 1$ uniformly in $\omega$. Assume
+\begin{equation}\label{eq:p0-coprime-cond}
+  p_0 \nmid q_\omega \quad (\forall\,\omega \in \Omega)
+  \qquad\text{and}\qquad
+  2 M_1 \;<\; p_0.
+\end{equation}
+Define $\|\mathcal{A}\|_{2,\Omega}^2 := \sum_{\omega \in \Omega}\sum_{k \sim M_1} |\mathcal{A}_\omega(k)|^2$ and
+\[
+  W_* \;:=\; \max_{1 \le X_2 \le X_{2,0}}
+  \max_{\substack{|x|,|y| \le 2 X_2^{1+\eps} \\ C_1 H X_2/(RS) \le j \le C_2 H X_2/(RS) \\ j \nmid x-1,\; j \nmid x+1}}
+  \#\bigl\{\omega \in \Omega : (x - j t_\omega)(y + j t_\omega) \equiv 1 \pmod{j q_\omega}\bigr\}.
+\]
+Then for either choice of sign and every admissible $\theta \in [0, 7/64]$,
+\begin{equation}\label{eq:prop-hecke-kl}
+\begin{split}
+  \sum_{\omega \in \Omega}
+  &\left|
+    \sum_{k \sim M_1} \mathcal{A}_\omega(k)
+    \sum_{h \in \Z_+} e\!\left(\frac{t_\omega h}{q_\omega}\right)
+    \sum_{\substack{c \in \Z_+ \\ (c, r_\omega) = 1}} \frac{1}{c}\,
+    F_\omega\!\left(\frac{h}{H}, \frac{c}{C}\right)
+    S\!\left(p_0 k\overline{r_\omega},\, \pm h;\, s_\omega c\right)
+  \right| \\
+  &\ll_\eps
+  (2 + p_0 R S M_1 H C X_{2,0})^\eps\,
+  p_0^\theta\,S\sqrt{R H}\,\|\mathcal{A}\|_{2,\Omega}\,\bigl(|\Omega| + X_{2,0} W_*\bigr)^{1/2} \\
+  &\qquad\times
+  \left(1 + \frac{M_1}{RS} + \frac{p_0 M_1 H}{R S^2 C^2}\right)^{\!1/2}
+  \left(1 + \frac{H}{RS}\right)^{\!1/2}
+  \left(1 + \frac{S C^2}{p_0 H X_{2,0}}\right)^{\!\theta}.
+\end{split}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We may assume $|\Omega| > 0$. As in~\cite[Proof of Proposition~2.1]{Arz26}, fix smooth bumps $\Psi_1, \Psi_2 \in C_c^\infty((0,\infty))$ supported on $[1/2, 4]$ and on a compact interval $x_2 \asymp 1$ with $\Psi_1 \equiv 1$ on $[1,2]$ and $\Psi_2 \equiv 1$ on the common $x_2$-support of $F_\omega$, define $\widetilde{F}_\omega(x_1, x_2, v) := \Psi_1(x_1) F_\omega(x_2, \sqrt{x_1 x_2}/v)$, and take its two-variable Fourier transform $G_\omega(\xi_1, \xi_2; v) := \int_{\R^2} \widetilde{F}_\omega(x_1, x_2, v) e(-\xi_1 x_1 - \xi_2 x_2)\,dx_1\,dx_2$, which is supported in $v \asymp 1$ with $\partial_v^i G_\omega(\xi_1, \xi_2; v) \ll_{i, B} (1+|\xi_1|)^{-B}(1+|\xi_2|)^{-B}$. For every $k \sim M_1$ and $h, c \in \Z_+$, putting $u := \frac{4\pi\sqrt{p_0 k h}}{s_\omega\sqrt{r_\omega}\,c}$ gives $\frac{s_\omega\sqrt{r_\omega}\,C}{4\pi\sqrt{p_0 M_1 H}}\,u = \frac{C}{c}\sqrt{\frac{kh}{M_1 H}}$ (the prime $p_0$ cancels identically!), so Fourier inversion yields
+\[
+  F_\omega\!\left(\frac{h}{H}, \frac{c}{C}\right)
+  \;=\;
+  \Psi_2\!\left(\frac{h}{H}\right)
+  \int_{\R^2}
+    e\!\left(\frac{\xi_1 k}{M_1}\right)
+    e\!\left(\frac{\xi_2 h}{H}\right)
+    G_\omega\!\left(\xi_1, \xi_2;\, \frac{s_\omega\sqrt{r_\omega}\,C}{4\pi\sqrt{p_0 M_1 H}}\,u\right)
+  d\xi_1\,d\xi_2.
+\]
+Apply the Kuznetsov trace formula between cusps $\infty$ and $1/s_\omega$ of $\Gamma_0(q_\omega)$ ($\gamma = s_\omega\sqrt{r_\omega}\,c$, prefactor $O(S\sqrt{R})$) using the $T_{p_0}$-eigenbasis of Lemma~\ref{lem:hecke-diag}. The Bessel test function is supported on $u \asymp \frac{\sqrt{p_0 M_1 H}}{S\sqrt{R}\,C}$. Since $2 M_1 < p_0$ implies $p_0 \nmid k$ for every $k \sim M_1$, Lemma~\ref{lem:hecke-diag} replaces every first-entry Fourier coefficient by
+\[
+  \sum_{k \sim M_1} \mathcal{A}_\omega^{(\xi_1)}(k)\,\rho_{f\infty}(p_0 k)
+  \;=\;
+  \lambda_f(p_0) \sum_{k \sim M_1} \mathcal{A}_\omega^{(\xi_1)}(k)\,\rho_{f\infty}(k),
+  \qquad \mathcal{A}_\omega^{(\xi_1)}(k) := \mathcal{A}_\omega(k)\,e\!\left(\frac{\xi_1 k}{M_1}\right),
+\]
+with $|\lambda_f(p_0)| \le 2 p_0^{\theta}$ on Maass cusp forms and $\le 2$ on holomorphic forms and Eisenstein series (and $|\mathcal{A}_\omega^{(\xi_1)}(k)| = |\mathcal{A}_\omega(k)|$ pointwise).
+
+Pulling $\max_f |\lambda_f(p_0)| \le 2 p_0^\theta$ outside unweighted Cauchy--Schwarz over $\omega \in \Omega$ and $f$:
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Regular Maass, holomorphic, and Eisenstein spectra:} With $T := 1 + \frac{\sqrt{p_0 M_1 H}}{S\sqrt{R}\,C}$, applying the Bessel transform decay estimates of Deshouillers--Iwaniec~\cite[\S 7]{DI82} (in the exact form used in~\cite[Proof of Corollary~4.5]{Pas26}, giving an overall factor $O(T^{-1})$ on the regular spectrum) together with Deshouillers--Iwaniec's regular large sieve~\cite[Theorem~2]{DI82} bounds the $k$-side squared sum by $(2 + R S M_1 T)^\eta (T^2 + M_1/(RS)) \|\mathcal{A}\|_{2,\Omega}^2$ and the $h$-side squared sum by $(2 + R S H T)^\eta (T^2 + H/(RS)) H |\Omega|$. Dividing by $T$ and noting $(T^2 + H/(RS))^{1/2}/T \le (1 + H/(RS))^{1/2}$ bounds the regular contribution by the right-hand side of~\eqref{eq:prop-hecke-kl} without the $\theta$-factor (as $|\Omega| \le |\Omega| + X_{2,0} W_*$).
+\item \emph{Exceptional Maass spectrum ($\lambda_f < 1/4$):} Define $X_1 := \max\!\bigl(1, \frac{RS}{16 M_1}\bigr)$ and $X_2 := \min(X_{2,0}, |\Omega|/W_*) \in [1, X_{2,0}]$ (taking $X_2 := X_{2,0}$ if $W_* = 0$). Since the Bessel transform is supported on $u \asymp \frac{\sqrt{p_0 M_1 H}}{S\sqrt{R}\,C}$, it is bounded up to $O_{\eta, B}((2 + p_0 R S M_1 H C)^\eta (1+|\xi_1|)^{-B}(1+|\xi_2|)^{-B})$ by
+\[
+  \frac{1 + \bigl(R S^2 C^2 / (p_0 M_1 H)\bigr)^{\theta_f}}{1 + \sqrt{p_0 M_1 H}/(S\sqrt{R}\,C)}
+  \;\ll\;
+  X_1^{\theta_f} X_2^{\theta_f} \left(1 + \frac{R S^2 C^2}{p_0 M_1 H X_1 X_2}\right)^{\!\theta}.
+\]
+Because $M_1$ is \emph{not} inflated by $p_0$, Deshouillers--Iwaniec~\cite[Theorem~5]{DI82} holds at every $\omega \in \Omega$ for $\mathcal{A}_\omega^{(\xi_1)}$ with $X_1 = \max(1, RS/(16 M_1)) \le \max(1, q_\omega/(8 M_1))$, giving $M_1 X_1 \ge RS/16$ and hence
+\[
+  \frac{R S^2 C^2}{p_0 M_1 H X_1 X_2}
+  \;\le\;
+  \frac{16 S C^2}{p_0 H X_2}
+  \;\le\;
+  \frac{X_{2,0}}{X_2}\left(1 + \frac{16 S C^2}{p_0 H X_{2,0}}\right).
+\]
+On the $h$-side, Pascadi's level-averaged exceptional large sieve~\cite[Theorem~4.1]{Pas26} applies with $w_{q,t} := \#\{\omega \in \Omega : (q_\omega, t_\omega) = (q,t)\}$ since $X_2 W(X_2) \le X_2 W_* \le |\Omega|$. Finally, $|\Omega|^{1/2}(X_{2,0}/X_2)^\theta \le |\Omega|^{1/2}(1 + X_{2,0} W_*/|\Omega|)^{1/2} = (|\Omega| + X_{2,0} W_*)^{1/2}$ since $\theta \le 7/64 < 1/2$.
+\end{itemize}
+Multiplying the square roots and integrating over $(\xi_1, \xi_2) \in \R^2$ with $B$ sufficiently large in terms of $\eps$ completes the proof.
+\end{proof}
+
+%==============================================================================
+\section{Stationary-Phase Mellin Separation and Unbalanced Bounded-$\beta$ Dispersion}\label{sec:mellin-disp}
+
+To handle $\phi = \frac{p_0 A}{M N} > 1$ without incurring the additive Taylor error $\frac{|\vartheta| A}{M N}$ of~\cite[Proposition~3.3]{Pas26}, we separate the archimedean phase via one-variable Mellin inversion.
+
+\begin{lemma}[Stationary-phase $L^1$-Mellin separation]\label{lem:mellin-L1}
+Let $\Psi \in C_c^\infty((0, \infty))$ be a fixed smooth function supported on $[2^{-6}, 2^6]$ with $\Psi \equiv 1$ on $[2^{-5}, 2^5]$. For any $\phi_0 > 0$ and either choice of sign $\varepsilon \in \{\pm 1\}$, define $f(u) := \Psi(u)\,e(\varepsilon \phi_0 u)$ and its Mellin transform $\widehat{f}(i\xi) := \int_0^\infty f(u)\,u^{i\xi - 1}\,du$. Then for every $u \in [2^{-5}, 2^5]$,
+\begin{equation}\label{eq:mellin-inv}
+  e(\varepsilon \phi_0 u) \;=\; \frac{1}{2\pi}\int_{\R} \widehat{f}(i\xi)\,u^{-i\xi}\,d\xi,
+\end{equation}
+and the $L^1$-norm of $\widehat{f}$ satisfies uniformly in $\phi_0 > 0$
+\begin{equation}\label{eq:mellin-L1-bound}
+  \int_{\R} \bigl|\widehat{f}(i\xi)\bigr|\,d\xi \;\ll_\Psi\; (1 + \phi_0)^{1/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The identity~\eqref{eq:mellin-inv} is standard Mellin inversion for $f \in C_c^\infty((0,\infty))$. Write $\widehat{f}(i\xi) = \int_{2^{-6}}^{2^6} \Psi(u)\,u^{-1}\,e(\Phi_\xi(u))\,du$ with phase $\Phi_\xi(u) := \varepsilon \phi_0 u + \frac{\xi}{2\pi}\log u$, so $\Phi_\xi'(u) = \varepsilon \phi_0 + \frac{\xi}{2\pi u}$ and $\Phi_\xi''(u) = -\frac{\xi}{2\pi u^2}$.
+\begin{itemize}[leftmargin=1.8em]
+\item If $\phi_0 \le 1$, repeated integration by parts gives $|\widehat{f}(i\xi)| \ll_{\Psi, B} (1 + |\xi|)^{-B}$ for every $B \ge 0$, yielding $\int_{\R} |\widehat{f}(i\xi)|\,d\xi \ll_\Psi 1$.
+\item If $\phi_0 > 1$, let $I_{\mathrm{stat}} := \{\xi \in \R : 2^{-8}\cdot 2\pi\phi_0 \le -\varepsilon\xi \le 2^8\cdot 2\pi\phi_0\}$. For $\xi \notin I_{\mathrm{stat}}$ and all $u \in [2^{-6}, 2^6]$, we have $|\Phi_\xi'(u)| \gg \phi_0 + |\xi|$ while $|\Phi_\xi^{(j)}(u)| \ll_j |\xi|$ for $j \ge 2$; integrating by parts $B = 2$ times gives $|\widehat{f}(i\xi)| \ll_\Psi (\phi_0 + |\xi|)^{-2}$, whose integral outside $I_{\mathrm{stat}}$ is $\ll_\Psi \phi_0^{-1} \le 1$. For $\xi \in I_{\mathrm{stat}}$, we have $|\Phi_\xi''(u)| = \frac{|\xi|}{2\pi u^2} \asymp \phi_0$ uniformly on $[2^{-6}, 2^6]$, so van der Corput's second-derivative bound~\cite[Lemma~4.5]{Titchmarsh} (combined with integration by parts to remove $\Psi(u) u^{-1}$) gives $|\widehat{f}(i\xi)| \ll_\Psi \phi_0^{-1/2}$. Integrating over $|I_{\mathrm{stat}}| \asymp \phi_0$ yields $\ll_\Psi \phi_0^{1/2}$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Unbalanced bounded-$\beta$ dispersion with Mellin-separated archimedean phase]\label{prop:unbal-disp}
+Let $p_0$ be a prime, $M, N, A \ge 1$, $L \ge 2$ with $A \le L \le \min(M, N)$ and $30 N L / M < p_0$, and let $(\alpha_m)_{m\sim M}$, $(\beta_n)_{n\sim N}$, $(\nu_a)_{a\sim A}$ be complex sequences with $(\beta_n)$ supported on $(n, p_0) = 1$. Put $\phi := \frac{p_0 A}{M N}$. Then there exists a unimodular twist $\nu_a' := \nu_a a^{-i\xi_0}$ (for some $\xi_0 \in \R$) and a unimodular modification of $\gamma_{\ell_1, \ell_2, d, g}$ such that
+\begin{equation}\label{eq:unbal-disp-bound}
+\begin{split}
+  \bigl|\mathcal{K}(\alpha,\beta,\nu;\pm p_0)\bigr|^2
+  &\;\ll\;
+  (p_0 M N)^{o(1)}\,M N^2 A\,\|\alpha\|_2^2\,\|\beta\|_\infty^2\,\|\nu\|_2^2 \\
+  &\quad\times
+  \Bigg[
+    \frac{(M+N)(N+A^2)}{N^2 A L}
+    + \frac{M+N}{M\sqrt{N L}}
+    + (1+\phi)^{1/2}\!\left(\frac{1}{A L} + \frac{1}{\sqrt{N A L}} + \frac{1}{\sqrt{N}\,L}\right) \\
+    &\qquad\qquad
+    + \frac{(1+\phi)^{1/2}}{\sqrt{N}\,A L^3 \|\nu\|_2^2}
+      \sup_{\substack{G, G_2 \le 30 N L / M \\ D_0 \le D \le 30\frac{N L}{G M} \\ G_0 G_1 \asymp G}}
+      \sqrt{\frac{D_0\,\msS_6^{\sharp,p_0}(G_0, G_1)}{G^2 D^2}}
+  \Bigg],
+\end{split}
+\end{equation}
+where $\msS_6^{\sharp,p_0}(G_0, G_1)$ is defined identically to~\cite[(3.7)]{Arz26} with $\vartheta = \pm p_0$ and with $\nu_{a_1}, \overline{\nu_{a_1'}}$ replaced by $\nu_{a_1}', \overline{\nu_{a_1'}'}$ inside $\widetilde{\mathcal{A}}_{\tilde\omega}(\Delta)$.
+\end{proposition}
+
+\begin{proof}
+Recall that~\cite[Propositions~3.2--3.8]{Pas26} are proved for arbitrary $M, N \ge 1$ without assuming $M \ge N$ (the assumption $M \ge N$ enters~\cite{Pas26,Arz26} only in~\cite[Proposition~4.6]{Pas26} and~\cite[Lemma~3.4(b)]{Arz26} to ensure $G_2 \le 30 N L / M \le 30 L$ for the $G_2$-saving Bound~2, which we do not use here because the bounded-$\beta$ refinement of~\cite[Lemma~3.1]{Arz26} relies solely on Bound~1):
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item In~\cite[Proposition~3.2]{Pas26}, the auxiliary amplifier $E$ is chosen with $M E \asymp M + N$ (so $e m \ge 100 N$ holds for \emph{all} $M, N \ge 1$, ensuring $\ell_1 \neq \ell_2$, $\ell_1 \nmid g u_2$, $\ell_2 \nmid g u_1$), and the cutoff $C := 30 N L / M$ automatically covers the range of $g, g_2, g d$ (if $30 N L / M < 1$, the off-diagonal sum $\msS_2$ is empty). The diagonal and short-modulus terms $\msD_1 + \msE_1 + \msF_1$ produce the first two terms $\frac{(M+N)(N+A^2)}{N^2 A L} + \frac{M+N}{M\sqrt{NL}}$ in~\eqref{eq:unbal-disp-bound} (with $\|\beta\|_2^2 \le 2 N \|\beta\|_\infty^2$).
+\item In~\cite[Proposition~3.3]{Pas26}, switching $m$ to $d = (u_1\ell_1 - g_2 u_2\ell_2)/m$ ($|d| \le 30 \frac{NL}{GM}$) produces the exact exponential argument~\cite[(3.14)]{Pas26}:
+\[
+  \pm p_0\!\left(
+    -\frac{d a_1}{g g_2 u_1 u_2 \ell_2}
+    + d(a_1\ell_1 - a_2\ell_2)\frac{\overline{g g_2 u_1\ell_1}}{u_2\ell_2}
+    + (a_1\ell_1 - a_2\ell_2)\frac{\overline{m u_2\ell_2}}{g g_2}
+  \right) \pmod{1}.
+\]
+Instead of replacing $e(\mp p_0 d a_1/(g g_2 u_1 u_2 \ell_2))$ by $1 + O(p_0 A/(MN))$, we split $|d| \sim D$ and $\varepsilon_d = \operatorname{sgn}(d) \in \{\pm 1\}$ first. On a fixed dyadic block $(G, G_2, D)$, the quantity $t := \frac{|d| a_1}{g g_2 u_1 u_2 \ell_2}$ satisfies $t / T_0 \in [2^{-5}, 2^5]$ where $T_0 := \frac{G D A}{N^2 L} \le \frac{30 A}{M N}$, so $\phi_0 := p_0 T_0 \le 30 \phi$. Applying Lemma~\ref{lem:mellin-L1} inserts
+\[
+  e\!\left(\mp\varepsilon_d \phi_0\frac{t}{T_0}\right)
+  \;=\;
+  \frac{1}{2\pi}\int_{\R} \widehat{f}(i\xi)\,T_0^{i\xi}\,
+  \bigl(g^{i\xi} g_2^{i\xi} u_1^{i\xi} u_2^{i\xi}\bigr)\,
+  a_1^{-i\xi}\,\bigl(|d|^{-i\xi}\ell_2^{i\xi}\bigr)\,d\xi.
+\]
+Pulling the $\xi$-integral outside $\msS_3$ by the triangle inequality costs $\int_{\R} |\widehat{f}(i\xi)|\,d\xi \ll (1+\phi_0)^{1/2} \ll (1+\phi)^{1/2}$ by~\eqref{eq:mellin-L1-bound}, leaving $\sup_{\xi \in \R}$ of a modified sum $\msS_3^{(\xi)}$.
+\item Inside~\cite[Proposition~3.4]{Pas26} (passing to $\msS_4$), we take absolute values over the outer variables $(g, g_2, u_1, u_2)$: the unimodular factor $g^{i\xi} g_2^{i\xi} u_1^{i\xi} u_2^{i\xi}$ pulls \emph{outside} the inner absolute value and disappears identically ($|g^{i\xi} g_2^{i\xi} u_1^{i\xi} u_2^{i\xi}| = 1$)! Meanwhile, $a_1^{-i\xi}$ is absorbed into $\nu_{a_1}' := \nu_{a_1} a_1^{-i\xi}$ (preserving $|\nu_{a_1}'| = |\nu_{a_1}|$ pointwise) and $|d|^{-i\xi}\ell_2^{i\xi}$ is absorbed into the unimodular coefficient $\gamma_{\ell_1, \ell_2, d, g}$.
+\item Applying the bounded-$\beta$ second Cauchy--Schwarz (\cite[Lemma~3.1]{Arz26})—whose diagonal piece $\msD_4$ contributes $\frac{\sqrt{L(L+A)}}{L^2 A \sqrt{G G_2}} \ll \frac{1}{A L}$ inside $\msS_4$, hence $(1+\phi)^{1/2}/(A L)$ after step~(2)—together with quadruple-preserving Poisson completion in $u_1$ (\cite[Proposition~3.2]{Arz26}), noting that neither $u_1$ nor $u_2$ carries any $\xi$-dependence, yields~\eqref{eq:unbal-disp-bound}. \qedhere
+\end{enumerate}
+\end{proof}
+
+%==============================================================================
+\section{Proof of Theorem~\ref{thm:hecke-trilinear}}\label{sec:proof-thm1}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hecke-trilinear}]
+Fix a dyadic block $(G_0, G_1, G_2, D, D_0)$ with $G = G_0 G_1$, $G, G_2 \le 30 N L / M$, $D_0 \le D \le 30 N L / (G M)$, and a stratum $\iota \in \{\mathrm{I}, \mathrm{II}, \mathrm{III}\}$ of $\Omega^* = \Omega_{\mathrm{I}}^* \sqcup \Omega_{\mathrm{II}}^* \sqcup \Omega_{\mathrm{III}}^*$ as in~\cite[Proposition~3.2]{Arz26}. On Stratum $\iota$, put $L_\iota \in \{L^4, L^3, L^2\}$ and collision bound $\mathcal{M}_\iota \in \{1, 1 + 4 A D_0/D, 8 A^2\}$ (\cite[Lemma~3.3]{Arz26}). Split $\Delta \neq 0$ by sign and dyadic size $k = d_0|\Delta| \sim M_1$ (crucially \emph{without} $p_0$ inside $k$!), and split $h$ by sign and dyadic size $|h| \sim H$, with
+\[
+  R \asymp \frac{L^2 G_0^2 G_1 D^2}{D_0},
+  \qquad
+  S \asymp L^2,
+  \qquad
+  C = \frac{N}{G G_2},
+  \qquad
+  H \ll (p_0 M N)^\eps \frac{G D^2 L^2}{D_0 G_2},
+  \qquad
+  M_1 \ll \frac{A D L^3}{G_1 G_2}.
+\]
+Let us verify the two coprimality hypotheses~\eqref{eq:p0-coprime-cond} of Proposition~\ref{prop:hecke-bilinear-kl}:
+\begin{itemize}[leftmargin=1.8em]
+\item Every prime factor of $q_{\tilde\omega} = P d_0|\delta\delta'|g g_0$ divides $\ell_1\ell_1'\ell_2\ell_2'$, $d_0|\delta|$, $d_0|\delta'|$, or $g$; each of these factors is $\le \max(2 L, 30 N L / M) < p_0$ by~\eqref{eq:thm1-conds}, so $p_0 \nmid q_{\tilde\omega}$ for every $\tilde\omega \in \Omega^*$.
+\item Since $D \le 30 N L / (G M) \le 30 N L / M$, we have $2 M_1 \le 2 \cdot \frac{A D L^3}{G_1 G_2} \le 60 A \frac{N}{M} L^4 < p_0$ by~\eqref{eq:thm1-conds}.
+\end{itemize}
+Next check the three ratios in~\eqref{eq:prop-hecke-kl}:
+\[
+  \frac{H}{RS} \ll (p_0 M N)^\eps,
+  \qquad
+  \frac{M_1}{RS} \ll \frac{A D_0}{G_0^2 G_1^2 G_2 D L} \le \frac{A}{L} \le 1,
+  \qquad
+  \frac{p_0 M_1 H}{R S^2 C^2} \ll (p_0 M N)^\eps \frac{p_0 A G D}{N^2 L} \ll (p_0 M N)^\eps \frac{p_0 A}{M N} = (p_0 M N)^\eps \phi,
+\]
+since $G D \le 30 N L / M$. By~\cite[Lemmas~3.4(a) and~3.5]{Arz26} (using only Bound~1, which requires only $\|\nu'\|_2 = \|\nu\|_2$, and setting the deterministic level-averaging parameter $X_{2,0}^{(\iota)} := G_0 D^2 L_\iota / D_0 \ge 1$), we have
+\[
+  \|\widetilde{\mathcal{A}}\|_{2, \Omega_\iota^*} \;\ll\; (p_0 M N)^{o(1)} \mathcal{M}_\iota^{1/2}\,\frac{G_0^{1/2} G_1^{1/2} D L_\iota^{1/2}}{D_0^{1/2}}\,\|\nu\|_2^4,
+  \qquad
+  \bigl(|\Omega_\iota^*| + X_{2,0}^{(\iota)} W_{*,\iota}\bigr)^{1/2} \;\ll\; (p_0 M N)^{o(1)}\frac{G_0 G_1 D L_\iota^{1/2}}{D_0^{1/2}}.
+\]
+Applying Proposition~\ref{prop:hecke-bilinear-kl} at $H = \frac{G D^2 L^2}{D_0 G_2}$ (using monotonicity of $\sqrt{H}(1 + y/H)^\theta$ in $H$) gives
+\[
+  S\sqrt{R H} \;\asymp\; \frac{L^4 G_0^{3/2} G_1 D^2}{D_0 G_2^{1/2}},
+  \qquad
+  \frac{S C^2}{p_0 H X_{2,0}^{(\iota)}} \;\asymp\; \frac{N^2 D_0^2}{p_0 G_0^4 G_1^3 G_2 D^4 L_\iota},
+\]
+and therefore on Stratum~I ($\mathcal{M}_{\mathrm{I}} = 1$, $L_{\mathrm{I}} = L^4$):
+\[
+  \frac{D_0}{G_0^2 G_1^2 D^2}\,\msS_{6, \mathrm{I}}^{\sharp, p_0}
+  \;\ll_\eps\;
+  (p_0 M N)^{O(\eps)}\,p_0^\theta\,(1+\phi)^{1/2}\,\|\nu\|_2^4\,
+  \left(\widetilde{\mathcal{F}}_{\mathrm{reg}}^{(\mathrm{I})} + \widetilde{\mathcal{F}}_{\mathrm{exc}}^{(\mathrm{I})}\right),
+\]
+where (certified over $\Q$ in Lean~4, \texttt{dominancia\_bloco\_hecke\_reg} and \texttt{dominancia\_bloco\_hecke\_exc}):
+\begin{align*}
+  \widetilde{\mathcal{F}}_{\mathrm{reg}}^{(\mathrm{I})}
+  &\;=\;
+  L^8\,\frac{G_0 G_1^{1/2} D^2}{D_0 G_2^{1/2}}
+  \;\le\;
+  L^8\,(G_0 G_1 D)^2
+  \;\ll\;
+  \frac{N^2 L^{10}}{M^2}, \\
+  \widetilde{\mathcal{F}}_{\mathrm{exc}}^{(\mathrm{I})}
+  &\;=\;
+  \left(\frac{N^2}{p_0}\right)^{\!\theta} L^{8-4\theta}\,
+  G_0^{1-4\theta} G_1^{\frac{1}{2}-3\theta} G_2^{-\frac{1}{2}-\theta} D^{2-4\theta} D_0^{2\theta-1}
+  \;\le\;
+  \left(\frac{N^2}{p_0}\right)^{\!\theta} L^{8-4\theta}\,(G_0 G_1 D)^{2-4\theta}
+  \;\ll\;
+  \frac{N^{2-2\theta} L^{10-8\theta}}{p_0^\theta M^{2-4\theta}},
+\end{align*}
+since $1 - 4\theta \le 2 - 4\theta$, $\tfrac{1}{2} - 3\theta \le 2 - 4\theta$, $-\tfrac{1}{2} - \theta < 0$, $2\theta - 1 < 0$, and $G_0 G_1 D \le 30 N L / M$. Notice that
+\[
+  \frac{\widetilde{\mathcal{F}}_{\mathrm{exc}}^{(\mathrm{I})}}{\widetilde{\mathcal{F}}_{\mathrm{reg}}^{(\mathrm{I})}}
+  \;=\;
+  \left(\frac{M^4}{p_0 N^2 L^8}\right)^{\!\theta}.
+\]
+On Strata~II and~III, comparing directly against Stratum~I at the same block $(G_0, G_1, G_2, D, D_0)$ multiplies $\widetilde{\mathcal{F}}_{\mathrm{reg}}$ by $\mathcal{M}_\iota^{1/2} L_\iota/L^4$ and $\widetilde{\mathcal{F}}_{\mathrm{exc}}$ by $\mathcal{M}_\iota^{1/2}(L_\iota/L^4)^{1-\theta}$. For Stratum~II, since $D \le 30 N L / M$ and $A \le L$, we have $\mathcal{M}_{\mathrm{II}} = 1 + 4 A D_0/D \ll \frac{N}{M}\frac{L D_0}{D}$, so the ratio is $\ll \sqrt{\frac{N}{M}}\,L^{\theta - 1/2} \le 1$ by the last inequality of~\eqref{eq:thm1-conds}. For Stratum~III, $\mathcal{M}_{\mathrm{III}} = 8 A^2 \le 8 L^2$ gives ratio $\ll A L^{2\theta - 2} \le L^{2\theta - 1} \ll 1$.
+
+Substituting $\sqrt{\frac{D_0 \msS_6^{\sharp,p_0}}{G^2 D^2}} \ll (p_0 M N)^{o(1)} p_0^{\theta/2}(1+\phi)^{1/4}\|\nu\|_2^2 \frac{N L^5}{M}\bigl(1 + \frac{M^4}{p_0 N^2 L^8}\bigr)^{\theta/2}$ into~\eqref{eq:unbal-disp-bound} and taking square roots yields~\eqref{eq:thm1-bound}. At $M \asymp N \asymp p_0^{1/2}$ and $A = 1$, $\phi \asymp 1$ and $M^4/(p_0 N^2 L^8) = L^{-8} \le 1$, so balancing $L^{-1/2}$ against $L p_0^{-1/8 + \theta/4}$ gives $L = p_0^{(1-2\theta)/12}$ and saving $p_0^{-(1-2\theta)/24}$.
+\end{proof}
+
+%==============================================================================
+\section{Proof of Theorem~\ref{thm:bprz-upgraded} and Corollary~\ref{cor:central}}\label{sec:proof-bprz}
+
+We follow~\cite[\S 3--\S 4]{BPRZ20} verbatim, replacing only the Bettin--Chandee estimate~\cite[(3.4)]{BPRZ20} in~\cite[Proposition~3.1]{BPRZ20} by our Theorem~\ref{thm:hecke-trilinear}. Recall from~\cite[\S 4.1]{BPRZ20} that after dyadic decomposition into $a \sim A$, $b \sim B$ ($A, B \le q^\kappa$) and $m \sim M$, $n \sim N$ ($MN \ll q^{1+\eps}$, without loss of generality $M \ll N$), the secondary main terms $\mathcal{M}_1^\pm$ and $\mathcal{M}_{2,\gtrless}$ are evaluated unconditionally for all $\kappa < 6/11$ (\cite[\S 4.3--\S 4.4]{BPRZ20}), while the error terms on $\mathcal{A}_1$ ($A B M N \ll q^{2 - 2\delta_0}$) and $\mathcal{A}_{2,<} \cup \mathcal{A}_{2,>}$ are already $O(q^{-\delta_0 + \eps})$ by~\cite[(3.1) and Proposition~3.2]{BPRZ20}.
+
+It therefore suffices to bound the off-diagonal error $\mathcal{E}(M, N)$ from~\cite[(3.9)]{BPRZ20} on the remaining region $\mathcal{A}_3$. As shown in~\cite[\S 4.2]{BPRZ20}, every $(M, N) \in \mathcal{A}_3$ satisfies
+\begin{equation}\label{eq:A3-region}
+  A, B, N \;\le\; q^{\kappa + 6\delta_0},
+  \qquad M \;\le\; N,
+  \qquad M N \;\ll\; q^{1+\eps},
+  \qquad A B M N \;\gg\; q^{2 - 2\delta_0}.
+\end{equation}
+Write $A = q^{\tilde a}$, $B = q^{\tilde b}$, $M = q^{\tilde m}$, $N = q^{\tilde n}$, and $\kappa = \tfrac{1}{2} + \delta$ with $0 \le \delta < \frac{1-2\theta}{66}$. By symmetry between $(A, M)$ and $(B, N)$ in~\cite[Proof of Proposition~3.1]{BPRZ20}, assume without loss of generality that $A M \ll B N$ (i.e.\ $\tilde a + \tilde m \le \tilde b + \tilde n$; if $A M \gg B N$, we swap $(A, M) \leftrightarrow (B, N)$ and note that $\tilde m \le \tilde n \le \kappa$ still gives $\tilde m \le \kappa$).
+
+In~\cite[(3.9)]{BPRZ20}, the error term is
+\[
+  \mathcal{E}(M, N)
+  \;\ll\;
+  \frac{q^{o(1)}}{\sqrt{A B M N}}
+  \sum_{d \le R} \int_{x \asymp d M / B} \bigl|Z_d(x)\bigr|\,dx,
+\]
+where $R := 4 B N / q$ and $G := q^\eps B / M$ (if $R < 1$ or $G < 1$, the sum over $r, g$ is empty), and
+\[
+  Z_d(x)
+  \;=\;
+  d^{-(u+v+z)} \sum_{\substack{0 < |r| \le R/d \\ 0 < |g| \le G/d}}
+  \sum_{(a, b) = 1} a^{-u} b^{-(v+w)} r^{-z}\,\alpha_{da}\beta_{db}\,
+  e\!\left(\frac{-q r g \overline{a}}{b} + g x\right) W_1\!\left(\frac{bx}{M}\right).
+\]
+Collecting $h := r g$ (with $|h| \le R G / d^2$) into dyadic intervals $h \sim A_{\mathrm{kl}, d} \le \frac{R G}{d^2}$ defines the sequence
+\[
+  \nu_h \;:=\; \sum_{\substack{r g = h \\ 0 < |r| \le R/d,\; 0 < |g| \le G/d}} r^{-z}\,e(g x),
+  \qquad |\nu_h| \;\le\; \tau(|h|) \;\ll\; q^{o(1)},
+\]
+so $\|\nu\|_2 \ll q^{o(1)} A_{\mathrm{kl}, d}^{1/2}$. Meanwhile, the long sequences have lengths $M_{\mathrm{kl}, d} = A/d$ and $N_{\mathrm{kl}, d} = B/d$, with $\|\alpha'\|_2 \ll q^{o(1)} (A/d)^{1/2}$ and $\|\beta'\|_\infty \ll q^{o(1)}$ (and since $B/d \le q^\kappa < q$, $(b, q) = 1$ automatically!).
+
+Set the single deterministic amplifier length
+\begin{equation}\label{eq:L-const}
+  L \;:=\; q^{6\delta}
+  \qquad \bigl(\text{so } l := \log_q L = 6\delta\bigr).
+\end{equation}
+Let us verify all four conditions~\eqref{eq:thm1-conds} of Theorem~\ref{thm:hecke-trilinear} (plus $2 L < q$) at $p_0 = q$ and $d = 1$ (and for $d \ge 1$):
+\begin{enumerate}[label=(\arabic*),leftmargin=2em]
+\item Since $\tilde a + \tilde b + \tilde m + \tilde n \ge 2$ (up to $O(\delta_0)$) gives $-\tilde m \le \tilde a + \tilde b + \tilde n - 2$, we have uniformly across~\eqref{eq:A3-region} (Lean~4: \texttt{bprz\_Akl\_le\_L}):
+\[
+  \log_q A_{\mathrm{kl}, 1} \;=\; 2\tilde b + \tilde n - \tilde m - 1 \;\le\; \tilde a + 3\tilde b + 2\tilde n - 3 \;\le\; 6\kappa - 3 \;=\; 6\delta \;=\; l.
+\]
+Hence $A_{\mathrm{kl}, d} \le A_{\mathrm{kl}, 1} / d^2 \le L$. Also $L = q^{6\delta} \ll q^{1/11} \ll \min(A, B)$ (and for $d > 1$, $A/d \ge A/R \gg q^{1/2 - 3\delta} > L$).
+\item $\log_q(N_{\mathrm{kl}, d} L / M_{\mathrm{kl}, d}) = \tilde b - \tilde a + 6\delta \le 2\delta + 6\delta = 8\delta \le \frac{4}{33} < 1$, so $30 \frac{N_{\mathrm{kl}, d} L}{M_{\mathrm{kl}, d}} < q$ and $2 L < q$.
+\item $\log_q(A_{\mathrm{kl}, d} (N_{\mathrm{kl}, d}/M_{\mathrm{kl}, d}) L^4) \le 6\delta + 2\delta + 24\delta = 32\delta \le \frac{16}{33} < 1$, so $60 A_{\mathrm{kl}, d} \frac{N_{\mathrm{kl}, d}}{M_{\mathrm{kl}, d}} L^4 < q$ (Lean~4: \texttt{bprz\_M1\_e\_estratoII}).
+\item $\frac{1}{2}(\tilde b - \tilde a) + (\theta - \tfrac{1}{2}) l \le \delta + (6\theta - 3)\delta = (6\theta - 2)\delta \le -\frac{43}{32}\delta < 0$, so $N_{\mathrm{kl}, d}/M_{\mathrm{kl}, d} \le L^{1-2\theta}$ (Lean~4: \texttt{bprz\_M1\_e\_estratoII}).
+\end{enumerate}
+
+Now evaluate the $d$-dependence: the integral $\int_{x \asymp d M/B} dx$ contributes $d M / B$, and the trivial bound of $|Z_d(x)|$ is $A B R G / d^4$, so the $d$-th term of $\mathcal{E}(M, N)$ has prefactor $d^{-3}$ times the $d = 1$ trivial bound $q^{\mathrm{triv}_E}$, where
+\[
+  \mathrm{triv}_E \;:=\; \frac{\tilde a + 3\tilde b - \tilde m + \tilde n}{2} - 1,
+  \qquad
+  \log_q \phi \;=\; \tilde b + \tilde n - \tilde a - \tilde m \;\ge\; 0
+\]
+(noting $\phi = \frac{q A_{\mathrm{kl}, d}}{M_{\mathrm{kl}, d} N_{\mathrm{kl}, d}} = \frac{q R G}{A B} = \frac{B N}{A M}$ is completely independent of $d$!). Inside the bracket of~\eqref{eq:thm1-bound}, the largest positive power of $d$ is $d^{5/4}$ (in the regular term $\frac{(B/d)^{1/4} L}{(A/d)^{1/2} (RG/d^2)^{1/2}}$), so $d^{-3} \cdot d^{5/4} = d^{-7/4}$ sums convergently over all $d \ge 1$!
+
+Finally, we check all terms of~\eqref{eq:thm1-bound} at $d = 1$ (with $\log_q A_{\mathrm{kl}, 1} = 2\tilde b + \tilde n - \tilde m - 1$ and $l = 6\delta$; every inequality below is formally certified over $\Q$ in Lean~4, \texttt{HeckeDoubleLargeSieveDirichletL.lean}, and independently audited across all $12$ sub-polytopes of $\mathcal{A}_3$ in Python):
+\begin{itemize}[leftmargin=1.8em]
+\item \textbf{Dominant Regular + Hecke term:} Writing $\mathrm{reg} := \mathrm{triv}_E + \frac{1}{4}\tilde b + l - \frac{1}{2}\tilde a - \frac{1}{2}\log_q A_{\mathrm{kl}, 1} + \frac{\theta}{4} + \frac{3}{8}\log_q\phi$, collecting coefficients gives the exact linear identity
+\[
+  \mathrm{reg}
+  \;=\;
+  -\frac{3}{8}(\tilde a + \tilde m) + \frac{9}{8}\tilde b + \frac{3}{8}\tilde n - \frac{1}{2} + l + \frac{\theta}{4}.
+\]
+Using $\tilde a + \tilde b + \tilde m + \tilde n \ge 2 - 2\delta_0$ (so $-(\tilde a + \tilde m) \le \tilde b + \tilde n - 2 + 2\delta_0$) and $\tilde b, \tilde n \le \frac{1}{2} + \delta + 6\delta_0$, we obtain in two lines (Lean~4: \texttt{bprz\_termo\_reg}):
+\[
+  \mathrm{reg}
+  \;\le\;
+  \frac{3}{2}\tilde b + \frac{3}{4}\tilde n - \frac{5}{4} + 6\delta + \frac{\theta}{4} + O(\delta_0)
+  \;\le\;
+  \frac{33}{4}\delta - \frac{1 - 2\theta}{8} + O(\delta_0).
+\]
+This is strictly negative (giving a power saving $q^{-\eta}$) whenever $\delta < \frac{1 - 2\theta}{66}$ and $\delta_0$ is chosen sufficiently small!
+\item \textbf{Exceptional-spectrum factor:} Using $\tilde a \le \frac{1}{2}+\delta$, $\tilde m \le \tilde n \le \frac{1}{2}+\delta$, and $\tilde a + \tilde b + \tilde m + \tilde n \ge 2$ gives $\tilde b \ge 2 - \tilde a - 2\tilde n \ge \frac{1}{2} - 3\delta$, whence (Lean~4: \texttt{bprz\_termo\_exc\_vanishes})
+\[
+  4\tilde a - 1 - 2\tilde b - 8 l \;\le\; 2 + 4\delta - 1 - (1 - 6\delta) - 48\delta \;=\; -38\delta \;\le\; 0.
+\]
+Hence $\frac{M_{\mathrm{kl}, 1}^4}{q N_{\mathrm{kl}, 1}^2 L^8} \le 1$, eliminating the exceptional-spectrum factor completely!
+\item \textbf{Remaining diagonal and $h = 0$ terms:}
+  \begin{itemize}[leftmargin=1.5em]
+  \item First diagonal term ($\mathrm{triv}_E + \frac{1}{2}(\max(\tilde a, \tilde b) - \tilde b - \log_q A_{\mathrm{kl}, 1} - l)$): since $\mathrm{triv}_E - \frac{1}{2}\log_q A_{\mathrm{kl}, 1} = \frac{1}{2}(\tilde a + \tilde b - 1) \le \delta$, adding $-\frac{1}{2} l = -3\delta$ gives $\le -2\delta$ when $\tilde a \le \tilde b$, and $\tilde a - \frac{1}{2} - 3\delta \le -2\delta$ when $\tilde a \ge \tilde b$ (Lean~4: \texttt{bprz\_termo\_t1\_a\_le\_b}, \texttt{bprz\_termo\_t1\_a\_ge\_b}).
+  \item The $\msD_4$ term ($\mathrm{triv}_E + \frac{1}{4}\log_q\phi - \frac{1}{2}\log_q A_{\mathrm{kl}, 1} - \frac{1}{2} l$): since $\log_q\phi = \tilde b + \tilde n - \tilde a - \tilde m \le 2(\tilde b + \tilde n) - 2 \le 4\delta$, this is $\le \delta + \delta - 3\delta = -\delta$ (Lean~4: \texttt{bprz\_termo\_D4}).
+  \item Terms \texttt{t1b}, \texttt{t2}, \texttt{t4}, \texttt{t4b}: all are $\le -\frac{1}{12} + O(\delta) < 0$ for $\delta \le \frac{1}{66}$ (Lean~4: \texttt{bprz\_termo\_t1b}, \texttt{bprz\_termo\_t2}, \texttt{bprz\_termo\_t4}, \texttt{bprz\_termo\_t4b}).
+  \end{itemize}
+\end{itemize}
+Summing over the $O((\log q)^4)$ dyadic blocks gives $\mathcal{E}(M, N) \ll_\kappa q^{-\delta_0}$ for all $\kappa < \frac{1}{2} + \frac{1-2\theta}{66}$, completing the proof of Theorem~\ref{thm:bprz-upgraded}. Corollary~\ref{cor:central} follows by taking the limit $\alpha, \beta \to 0$ in~\eqref{eq:bprz-asymp} as in~\cite{BPRZ20}. \qed
+
+\begin{remark}[Transparency and verification]
+The exact rational identities, the non-generic block LP dominance for Theorem~\ref{thm:hecke-trilinear}, the exact LP verification over all $12$ sub-polytopes of BPRZ's region $\mathcal{A}_3$, and a numerical audit of the stationary-phase Mellin bound (Lemma~\ref{lem:mellin-L1}) are verified in \texttt{scripts/verify\_hecke\_double\_ls.py}, and all algebraic/polytope inequalities over $\Q$ are certified in Lean~4 (\texttt{lean/HeckeDoubleLargeSieveDirichletL.lean}, zero \texttt{sorry}). This manuscript was developed with AI assistance and has not yet undergone independent peer review.
+\end{remark}
+
+\begin{thebibliography}{99}
+
+\bibitem{Arz26}
+L.~Arzeno, \emph{A double spectral large sieve for trilinear Kloosterman fractions, unbalanced convolutions, and the twisted second moment of $\zeta(\tfrac{1}{2}+it)$ up to $T^{164/303}$}, Zenodo preprint, \texttt{doi:10.5281/zenodo.25537215} (2026).
+
+\bibitem{ABL21}
+E.~Assing, V.~Blomer, and J.~Li, \emph{Uniform Titchmarsh divisor problems}, Adv.\ Math.\ \textbf{393} (2021), 108076.
+
+\bibitem{BC18}
+S.~Bettin and V.~Chandee, \emph{Trilinear forms with Kloosterman fractions}, Adv.\ Math.\ \textbf{328} (2018), 1234--1262.
+
+\bibitem{BCR17}
+S.~Bettin, V.~Chandee, and M.~Radziwi\l\l, \emph{The mean square of the product of the Riemann zeta-function with Dirichlet polynomials}, J.\ Reine Angew.\ Math.\ \textbf{729} (2017), 51--79.
+
+\bibitem{BPRZ20}
+H.~M.~Bui, K.~Pratt, N.~Robles, and A.~Zaharescu, \emph{Breaking the $\tfrac{1}{2}$-barrier for the twisted second moment of Dirichlet $L$-functions}, Adv.\ Math.\ \textbf{370} (2020), 107175 (\texttt{arXiv:1808.10803}).
+
+\bibitem{DI82}
+J.-M.~Deshouillers and H.~Iwaniec, \emph{Kloosterman sums and Fourier coefficients of cusp forms}, Invent.\ Math.\ \textbf{70} (1982), 219--288.
+
+\bibitem{DRZ26}
+A.~Dong, N.~Robles, and D.~Zeindler, \emph{Bilinear forms with Kloosterman fractions and applications}, \texttt{arXiv:2601.00292v3} [math.NT] (2026).
+
+\bibitem{DFI97}
+W.~Duke, J.~B.~Friedlander, and H.~Iwaniec, \emph{Bilinear forms with Kloosterman fractions}, Invent.\ Math.\ \textbf{128} (1997), 23--43.
+
+\bibitem{IS99}
+H.~Iwaniec and P.~Sarnak, \emph{Dirichlet $L$-functions at the central point}, in: Number Theory in Progress, Vol.~2 (Zakopane-Ko\'scielisko, 1997), de Gruyter, Berlin, 1999, pp.~941--952.
+
+\bibitem{KS03}
+H.~H.~Kim and P.~Sarnak, \emph{Refined estimates towards the Ramanujan and Selberg conjectures}, Appendix~2 to H.~H.~Kim, \emph{Functoriality for the exterior square of $\mathrm{GL}_4$ and the symmetric fourth of $\mathrm{GL}_2$}, J.\ Amer.\ Math.\ Soc.\ \textbf{16} (2003), 139--183.
+
+\bibitem{Pas26}
+A.~Pascadi, \emph{Sums of Kloosterman fractions and applications}, \texttt{arXiv:2611.34917v1} [math.NT] (25 Nov 2026).
+
+\bibitem{Titchmarsh}
+E.~C.~Titchmarsh, \emph{The Theory of the Riemann Zeta-Function}, 2nd ed., revised by D.~R.~Heath-Brown, Oxford Univ.\ Press, 1986.
+
+\bibitem{Young19}
+M.~P.~Young, \emph{Explicit calculations with Eisenstein series}, J.\ Number Theory \textbf{199} (2019), 1--48.
+
+\end{thebibliography}
+
+\end{document}
